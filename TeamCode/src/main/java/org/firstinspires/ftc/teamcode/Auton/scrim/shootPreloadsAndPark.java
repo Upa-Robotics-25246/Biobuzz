@@ -133,12 +133,12 @@ public class shootPreloadsAndPark extends OpMode {
             far = !far;
         }
 
-        int heading = 270;
+        int heading = 270; // blue close & red far
         if(red){
             if(!far) heading = 90; // if close
         }
         else{
-            if(far) heading = 90;
+            if(far) heading = 90; // blue far
         }
 
 

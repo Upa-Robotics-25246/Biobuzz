@@ -22,27 +22,15 @@ public class flowerIntakeTest extends OpMode {
 
 
 
-    DcMotorEx intake,fl,fr,bl,br,pollen,nectar;
+    DcMotorEx intake,fl,fr,bl,br;
 
-    public static double intakeSpeed = 0,pollenBlockerPos = 0, nectarBlockerPos = 0,flowerLPos = 0,flowerRPos = 0;
+    public static double intakeSpeed = 0,flowerLPos = 0,flowerRPos = 0;
 
     List<LynxModule> hubs;
 
-    Servo pollenBlocker, nectarBlocker, flowerL,flowerR;
+    Servo flowerL,flowerR;
 
 
-    //i think that since its the same motor and wheel, 1 set of tuning values should work
-    //TODO use flywheelPIDTuner class to tune this
-    public static double kP = 0, kD = 0;
-    public static double kS = 0, kV = 0;
-
-    PIDController nectarPid = new PIDController(kP,0,kD);
-    SimpleFeedforward nectarFf = new SimpleFeedforward(kS,kV,0);
-
-    PIDController pollenPid = new PIDController(kP,0,kD);
-    SimpleFeedforward pollenFf = new SimpleFeedforward(kS,kV,0);
-
-    public static int pollenVelo = 0, nectarVelo = 0;
 
 
 
@@ -69,12 +57,7 @@ public class flowerIntakeTest extends OpMode {
         intake = hardwareMap.get(DcMotorEx.class,"intake");
 
 
-        pollenBlocker = hardwareMap.get(Servo.class,"pollenBlocker");
-        nectarBlocker = hardwareMap.get(Servo.class,"nectarBlocker");
 
-
-        pollen = hardwareMap.get(DcMotorEx.class,"pollenShooter");
-        nectar = hardwareMap.get(DcMotorEx.class,"nectarShooter");
 
         flowerL = hardwareMap.get(Servo.class,"flowerL");
         flowerR = hardwareMap.get(Servo.class,"flowerR");
@@ -83,16 +66,6 @@ public class flowerIntakeTest extends OpMode {
     @Override
     public void loop() {
 
-        double nectarError = nectarVelo - nectar.getVelocity();
-        double nectarPower = nectarPid.calculate(nectarError) + nectarFf.calculate(nectar.getVelocity());
-
-
-        double pollenError = pollenVelo - pollen.getVelocity();
-        double pollenPower = pollenPid.calculate(pollenError) + pollenFf.calculate(pollen.getVelocity());
-
-        for (LynxModule hub : hubs) {
-            hub.clearBulkCache();
-        }
 
 
         double y = -gamepad1.left_stick_y;
@@ -116,27 +89,16 @@ public class flowerIntakeTest extends OpMode {
 
 
 
-        intake.setPower(intakeSpeed);
-
-
-        pollenBlocker.setPosition(pollenBlockerPos);
-        nectarBlocker.setPosition(nectarBlockerPos);
 
 
 
-        pollen.setPower(pollenPower);
-        nectar.setPower(nectarPower);
 
 
         flowerL.setPosition(flowerLPos);
         flowerR.setPosition(flowerRPos);
 
+        intake.setPower(intakeSpeed);
 
-        telemetry.addData("current pollen power",pollen.getPower());
-        telemetry.addData("current nectar power",nectar.getPower());
-        telemetry.addData("current pollen velocity",pollen.getVelocity());
-        telemetry.addData("current nectar velocty",nectar.getVelocity());
-        telemetry.addData("target pollen velocity",pollenVelo);
-        telemetry.addData("target nectar velocity",nectarVelo);
+
     }
 }

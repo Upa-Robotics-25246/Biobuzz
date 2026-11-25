@@ -30,6 +30,11 @@ public class Shooter {
         if(reversed) shooter.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     public Shooter(HardwareMap hardwareMap,String name, int velo,boolean reversed,double kP, double kD, double kS, double kV){
+
+        this.kP = kP;
+        this.kD = kD;
+        this.kS = kS;
+        this.kV = kV;
         shooter = hardwareMap.get(DcMotorEx.class,name);
         shooterVelocity = velo;
 

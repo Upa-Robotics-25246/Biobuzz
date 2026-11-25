@@ -6,6 +6,8 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.util.subsystems.Blocker;
@@ -26,7 +28,14 @@ public class LM1TeleOp extends OpMode {
     Drivetrain dt;
 
     //flower
-    FlowerIntake flowerIntake;
+//    FlowerIntake flowerIntake;
+//
+//    FlowerIntake.FlowerIntakeState flowerState = FlowerIntake.FlowerIntakeState.UP;
+
+    public static double leftUp = 0.5, rightUp = 0.5;
+    public static double leftDown = 0.03,rightDown = 0.97;
+
+    Servo flowerL,flowerR;
 
     boolean flowerDown = false;
 
@@ -44,6 +53,9 @@ public class LM1TeleOp extends OpMode {
     //shooters
 
     PollenShooter pollenShooter;
+
+    DcMotorEx counterRoller;
+    public static double rollerSpeed = 0;
     //NectarShooter nectar;
 
 
@@ -51,7 +63,6 @@ public class LM1TeleOp extends OpMode {
     boolean shooting = false;
 
     List<LynxModule> hubs;
-
 
     //shortcut ig
     ElapsedTime intakeTimer = new ElapsedTime();
@@ -71,7 +82,12 @@ public class LM1TeleOp extends OpMode {
     public static double kP = 0.001,kI = 0, kD = 0.1;
     public static double kS = 0.04, kV = 0.00035;
 
-    public static int target = 1740;
+    public static int intakeCompensation = 40;
+
+    public static int target = 1400;
+
+
+
     @Override
     public void init() {
 
@@ -80,7 +96,8 @@ public class LM1TeleOp extends OpMode {
         dt = new Drivetrain(hardwareMap);
 
 
-        //flowerIntake = new FlowerIntake(hardwareMap);
+        flowerL = hardwareMap.get(Servo.class,"flowerL");
+        flowerR = hardwareMap.get(Servo.class,"flowerR");
 
 
         intake = new Intake(hardwareMap);
@@ -88,6 +105,9 @@ public class LM1TeleOp extends OpMode {
 
         nectarBlocker = new NectarBlocker(hardwareMap);
         pollenBlocker = new PollenBlocker(hardwareMap);
+
+
+        counterRoller = hardwareMap.get(DcMotorEx.class,"counterRoller");
 
 
 
@@ -127,27 +147,35 @@ public class LM1TeleOp extends OpMode {
             dt.drive(gamepad1);
 
         //flower
-        if(gamepad1.crossWasPressed()){
+        if(gamepad2.crossWasPressed()){
             flowerDown = !flowerDown;
         }
 
-//        if(flowerDown){
-//            flowerIntake.setState(FlowerIntake.FlowerIntakeState.DOWN);
-//        }else{
-//            flowerIntake.setState(FlowerIntake.FlowerIntakeState.UP);
-//        }
+        if(flowerDown){
+            flowerL.setPosition(leftDown);
+            flowerR.setPosition(rightDown);
+        }else{
+            flowerL.setPosition(leftUp);
+            flowerR.setPosition(rightUp);
+        }
+
+
+
 
         //intake
         if(gamepad2.dpadUpWasPressed()){
             switch(intakeState){
                 case STOPPED:
                     intakeState = Intake.IntakeState.FORWARD;
+                    target+=intakeCompensation;
                     break;
                 case REVERSE:
                     intakeState = Intake.IntakeState.FORWARD;
+                    target+=intakeCompensation;
                     break;
                 case FORWARD:
                     intakeState = Intake.IntakeState.STOPPED;
+                    target = 1440;
                     break;
             }
         }
@@ -155,12 +183,17 @@ public class LM1TeleOp extends OpMode {
             switch(intakeState){
                 case STOPPED:
                     intakeState = Intake.IntakeState.REVERSE;
+                    target = 1440;
+                    flowerDown = false;
                     break;
                 case REVERSE:
                     intakeState = Intake.IntakeState.STOPPED;
+                    target = 1440;
                     break;
                 case FORWARD:
                     intakeState = Intake.IntakeState.REVERSE;
+                    flowerDown = false;
+                    target = 1440;
                     break;
             }
         }
@@ -198,8 +231,12 @@ public class LM1TeleOp extends OpMode {
         }
 
         if(shooting){
+            rollerSpeed = -1;
+            flowerDown = true;
             pollenShooter.setSpeed();
         }else{
+            //
+            rollerSpeed = 0;
             pollenShooter.setSpeed(0.0);
             blockerPosition = Blocker.BlockerPosition.CLOSED;
         }
@@ -217,6 +254,15 @@ public class LM1TeleOp extends OpMode {
 //        }
 
 
+        if(gamepad1.dpadUpWasPressed()){
+            target += 20;
+        }
+        if(gamepad1.dpadDownWasPressed()){
+            target -= 20;
+        }
+
+
+        counterRoller.setPower(rollerSpeed);
 
 
         telemetry.addLine("\n~~~~~~~ FLYWHEEL ~~~~~~~\n");

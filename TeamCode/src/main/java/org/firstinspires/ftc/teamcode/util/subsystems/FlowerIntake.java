@@ -6,8 +6,11 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class FlowerIntake {
     private Servo left,right;
 
-    private double leftUp = 0, rightUp = 0; //TODO tune
-    private double leftDown = 0,rightDown = 0; //TODO tune
+    //              ~0.93             0.05
+    private double leftUp = 0.93, rightUp = 0.05;
+
+    //              ~0.43           ~0.55
+    private double leftDown = 0.43,rightDown = 0.55;
 
 
     public enum FlowerIntakeState{
@@ -17,8 +20,8 @@ public class FlowerIntake {
 
     private FlowerIntakeState state = FlowerIntakeState.UP;
     public FlowerIntake(HardwareMap hardwareMap){
-        left = hardwareMap.get(Servo.class,"flowerLeft");
-        right = hardwareMap.get(Servo.class,"flowerRight");
+        left = hardwareMap.get(Servo.class,"flowerL");
+        right = hardwareMap.get(Servo.class,"flowerR");
     }
 
 
@@ -45,6 +48,7 @@ public class FlowerIntake {
 
     public void setState(FlowerIntakeState state){
         this.state = state;
+        setPosition();
     }
 
     public FlowerIntakeState getState(){
