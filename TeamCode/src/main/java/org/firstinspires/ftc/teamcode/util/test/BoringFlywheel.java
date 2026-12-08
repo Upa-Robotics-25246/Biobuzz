@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 // hi
 @TeleOp()
-public class BoringFlywheel extends OpMode {
+public class TestCode extends OpMode {
     DcMotor boring;
     DcMotor boreding;
     DcMotor boreing;
