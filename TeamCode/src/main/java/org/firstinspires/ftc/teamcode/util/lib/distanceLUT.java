@@ -12,7 +12,6 @@ public class distanceLUT {
 
         //add points once I get data
 
-
         lut.createLUT();
     }
 

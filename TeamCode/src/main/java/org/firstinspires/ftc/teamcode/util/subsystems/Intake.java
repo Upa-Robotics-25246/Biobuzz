@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.util.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake {
@@ -19,6 +20,18 @@ public class Intake {
     public Intake(HardwareMap hardwareMap){
         intake = hardwareMap.get(DcMotorEx.class,"intake");
         setIntakePower();
+    }
+    public Intake(HardwareMap hardwareMap,String extendName){
+        intake = hardwareMap.get(DcMotorEx.class,extendName);
+        setIntakePower();
+    }
+
+    public void setReversed(boolean reversed){
+        intake.setDirection(reversed ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+    }
+
+    public void setTestedSpeed(double speed){
+        this.testedSpeed = speed;
     }
 
     public void setIntakePower(double speed){
@@ -43,9 +56,21 @@ public class Intake {
         setIntakePower();
     }
 
+    public boolean isMoving(){
+        return state != IntakeState.STOPPED;
+    }
+
+    public double getPosition(){
+        return intake.getCurrentPosition();
+    }
+
+    public double getVelocity(){
+        return intake.getVelocity();
+    }
     public IntakeState getState(){
         return state;
     }
+
     public DcMotorEx getIntake(){
         return intake;
     }

@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.Auton.lm1;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -13,169 +16,261 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.util.lib.PathOptions;
 import org.firstinspires.ftc.teamcode.util.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.subsystems.Blocker;
+import org.firstinspires.ftc.teamcode.util.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.util.subsystems.children.NectarShooter;
 import org.firstinspires.ftc.teamcode.util.subsystems.children.PollenBlocker;
 import org.firstinspires.ftc.teamcode.util.subsystems.children.PollenShooter;
+import org.firstinspires.ftc.teamcode.util.subsystems.children.TransferGroup;
 
 import java.util.List;
 
+@Config
 @Autonomous(group = "Autonomous")
 public class TwoTipClose extends OpMode {
 
+
+
     private Follower follower;
 
-    private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(62, 11, 90);
-    private final Pose point1 = poseFactory.of(10, 5, -174);
-    private final Pose path1Start = poseFactory.of(10, 5, -174);
-    private final Pose path1 = poseFactory.of(48, 125, 90);
-    private final Pose point3 = poseFactory.of(48, 133, 90);
-    private final Pose point4 = poseFactory.of(60, 121, 270);
-    private final Pose point5 = poseFactory.of(7, 121, 180);
+    private  Pose start;
+    private  Pose path1;
+    private  Pose point2;
+    private  Pose point3;
+    private  Pose point3Control1;
+    private  Pose point3Control2;
+    private  Pose point4Start;
+    private  Pose point4;
+    private  Pose point4Control1;
+    private  Pose point5Start;
+    private  Pose point5;
+    private  Pose point5Control1;
+    private  Pose point6;
+    private  Pose point6Control1;
+    private  Pose point6Control2;
+    private  Pose point7Start;
+    private  Pose point7;
+    private  Pose point8Start;
+    private  Pose point8;
+    private  Pose point9;
 
-    PollenShooter pollen;
+
+    PollenShooter pollenShooter;
+
+    boolean blue = true;
+
+
+    public static int target = 820;
+
+    public static double kP = 0.0017,kI = 0, kD = 0.1;
+    public static double kS = 0.04, kV = 0.00038;
+
+    DcMotorEx counterRoller;
+
     PollenBlocker blocker;
 
-    // Autonomous routine
-    boolean red = false;
-
-    ElapsedTime shooterTimer = new ElapsedTime();
+    public static double fUp = 0.4, fDown = 0.1;
 
 
-    List<LynxModule> hubs;
+    Servo flower;
 
-    public Command autoRoutine(boolean red) {
 
+
+
+    TransferGroup transferGroup;
+
+
+    public void flower(boolean flowerDown){
+        if(flowerDown){
+            flower.setPosition(fDown);
+        }else{
+            flower.setPosition(fUp);
+        }
+    }
+
+    public Command shootSequence(){
         return sequential(
-                instant(()->shooterTimer.reset()),
-                infinite(()->shoot(false)).until(()->shooterTimer.seconds() >1.5),
-                instant(()->shoot(true)),
-                follow(follower, path1(red)),
-                follow(follower, path1_2(red)),
-                follow(follower, path3(red)),
-                follow(follower, path4(red)),
-                follow(follower, path5(red))
+                waitMs(1000),
+                instant(()->flower(true)),
+                instant(()->blocker.setState(Blocker.BlockerPosition.OPEN)),
+                instant(()-> transferGroup.setTransferState(Intake.IntakeState.FORWARD)),
+                waitMs(500),
+                instant(()-> transferGroup.setCumulativeState(Intake.IntakeState.FORWARD)),
+                waitMs(1000),
+                instant(()->transferGroup.setCumulativeState(Intake.IntakeState.STOPPED)),
+                instant(()->flower(false)),
+                instant(()->blocker.setState(Blocker.BlockerPosition.CLOSED))
+
+
         );
     }
 
-
-    public void shoot(boolean stopped){
-
-        if(stopped){
-            pollen.setSpeed(0.0);
-            blocker.setState(Blocker.BlockerPosition.CLOSED);
-        }else{
-            blocker.setState(Blocker.BlockerPosition.OPEN);
-            pollen.shooterLoop();
-            pollen.setSpeed();
-        }
-
+    public Command autoRoutine() {
+        return parallel(
+                sequential(
+                    shootSequence(),
+                    waitMs(1000),
+                    follow(follower, path1()),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.FORWARD)),
+                    instant(()->flower(false)),
+                    follow(follower, path2()),
+                    waitMs(500),
+                    follow(follower, path3()),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.STOPPED)),
+                    waitMs(250),
+                    shootSequence(),
+                    instant(()->flower(true)),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.FORWARD)),
+                    follow(follower, path4()),
+                    waitMs(500),
+                    follow(follower, path5()),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.STOPPED)),
+                    waitMs(250),
+                    shootSequence(),
+                    instant(()->flower(true)),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.FORWARD)),
+                    follow(follower, path6()),
+                    waitMs(500),
+                    follow(follower, path7()),
+                    instant(()->flower(false)),
+                    instant(()->transferGroup.setCumulativeState(Intake.IntakeState.STOPPED)),
+                    follow(follower, path8()),
+                    follow(follower, path9())
+                ),
+                infinite(()->pollenShooter.setSpeed()),
+                infinite(()->counterRoller.setPower(1))
+        );
     }
-
 
     @Override
     public void init() {
-        hubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : hubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        pollenShooter = new PollenShooter(hardwareMap,kP,kD,kS,kV,target);
+        blocker = new PollenBlocker(hardwareMap);
+        flower = hardwareMap.get(Servo.class,"flower");
+        transferGroup = new TransferGroup(hardwareMap);
+        counterRoller = hardwareMap.get(DcMotorEx.class,"counterRoller");
+    }
+
+    public void init_loop() {
+
+        PoseFactory poseFactory;
+        if(gamepad1.aWasPressed()){
+            blue = !blue;
         }
+        if(!blue)
+            poseFactory = PoseFactory.degrees().mirrorY(70.75).mirrorX(70.75);
+        else
+            poseFactory = PoseFactory.degrees();
+
+
+        telemetry.addLine("Press Gamepad 1 A/Cross in order to change alliance");
+        start = poseFactory.of(81, 132, 270);
+        path1 = poseFactory.of(134.3305, 122.7845, 90);
+        point2 = poseFactory.of(133, 130, 90);
+        point3 = poseFactory.of(80.8719, 9.1923, 90);
+        point3Control1 = poseFactory.of(58.1519, 124.2392, 0);
+        point3Control2 = poseFactory.of(83.6291, 81.5218, 0);
+        point4Start = poseFactory.of(80.8719, 9.1923, 90);
+        point4 = poseFactory.of(93.8031, 12.4561, 270);
+        point4Control1 = poseFactory.of(93.7164, 30.307, 0);
+        point5Start = poseFactory.of(93.8031, 12.4561, 270);
+        point5 = poseFactory.of(80.6653, 8.8205, 90);
+        point5Control1 = poseFactory.of(93.8086, 30.0116, 0);
+        point6 = poseFactory.of(129.5809, 94.1022, 0.8676);
+        point6Control1 = poseFactory.of(121.6889, 35.4078, 0);
+        point6Control2 = poseFactory.of(99.5268, 93.6471, 0);
+        point7Start = poseFactory.of(129.5809, 94.1022, 0);
+        point7 = poseFactory.of(123.0947, 95.4557, -63);
+        point8Start = poseFactory.of(123.0947, 95.4557, -63);
+        point8 = poseFactory.of(132.3077, 77.4428, 270);
+        point9 = poseFactory.of(133.7123, 32.9478, -88.1919);
+
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        pollen = new PollenShooter(hardwareMap);
-        blocker = new PollenBlocker(hardwareMap);
-        blocker.setState(Blocker.BlockerPosition.OPEN);
-
-    }
-
-
-
-
-    @Override
-    public void init_loop(){
-        if(gamepad1.aWasPressed()) {
-            red = !red;
-        }
-    }
-
-    public void start(){
-        schedule(autoRoutine(red));
-        shooterTimer.reset();
-    }
-
-    @Override
-    public void loop() {
-        for (LynxModule hub : hubs) {
-            hub.clearBulkCache();
-        }
-        follower.update();
-        Scheduler.execute();
-
-        telemetry.addData("x", follower.pose().x());
-        telemetry.addData("y", follower.pose().y());
-        telemetry.addData("heading", follower.pose().heading());
-
         telemetry.update();
     }
 
+    public void start() {
 
-    public Path path1(boolean red) {
-        if(red)
-            return Paths.line(start, point1).constant(point1);
-        else{
-            Vector2D[] reflected = PathOptions.reflect(start.toVector2D(),point1.toVector2D());
-            return Paths.line(reflected[0],reflected[1]).constant(point1);
-        }
+        schedule(autoRoutine());
     }
 
-    public Path path1_2(boolean red) {
-        if(red)
-            return Paths.line(path1Start, path1).linear(path1Start, path1);
-        else{
-            Vector2D[] reflected = PathOptions.reflect(path1Start.toVector2D(),path1.toVector2D());
-            return Paths.line(reflected[0],reflected[1]).linear(path1Start, path1);
+       public void loop(){
+            pollenShooter.shooterLoop();
+            follower.update();
+            Scheduler.execute();
+
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
+
+            telemetry.addData("Flywheel Current Velo",pollenShooter.getMotorVelocity());
+            telemetry.addData("Target",target);
+
+            if (follower.currentPath() != null) {
+                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
+
+            telemetry.update();
+
         }
 
+
+    public Path path1() {
+        return Paths.line(start, path1).linear(start, path1);
     }
 
-    public Path path3(boolean red) {
-        if(red)
-            return Paths.line(path1, point3).constant(point3);
-        else{
-            Vector2D[] reflected = PathOptions.reflect(path1.toVector2D(),point3.toVector2D());
-            return Paths.line(reflected[0],reflected[1]).constant(point3);
-        }
+    public Path path2() {
+        return Paths.line(path1, point2).constant(point2);
     }
 
-    public Path path4(boolean red) {
-        if(red)
-            return Paths.line(point3, point4).linear(point3,point4);
-        else{
-            Vector2D[] reflected = PathOptions.reflect(point3.toVector2D(),point4.toVector2D());
-            return Paths.line(reflected[0],reflected[1]).constant(point4);
-        }
+    public Path path3() {
+        return Paths.curve(point2, point3Control1, point3Control2, point3).constant(point3);
     }
 
-    public Path path5(boolean red) {
-        if(red)
-            return Paths.line(point4, point5).constant(point5);
-        else{
-            Vector2D[] reflected = PathOptions.reflect(point4.toVector2D(),point5.toVector2D());
-            return Paths.line(reflected[0],reflected[1]).constant(point5);
-        }
+    public Path path4() {
+        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+    }
+
+    public Path path5() {
+        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+    }
+
+    public Path path6() {
+        return Paths.curve(point5, point6Control1, point6Control2, point6).tangent();
+    }
+
+    public Path path7() {
+        return Paths.line(point7Start, point7).linear(point7Start, point7);
+    }
+
+    public Path path8() {
+        return Paths.line(point8Start, point8).linear(point8Start, point8);
+    }
+
+    public Path path9() {
+        return Paths.line(point8, point9).tangent();
     }
 
 }

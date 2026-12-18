@@ -58,8 +58,6 @@ public class LM1TeleOp extends OpMode {
     public static double rollerSpeed = 0;
     //NectarShooter nectar;
 
-
-    boolean sequence = false; //too lazy to add this to Shooter subsystem
     boolean shooting = false;
 
     List<LynxModule> hubs;
