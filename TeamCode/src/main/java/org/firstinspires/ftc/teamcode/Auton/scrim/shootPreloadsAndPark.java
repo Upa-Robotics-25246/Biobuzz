@@ -21,8 +21,12 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.util.lib.PathOptions;
 import org.firstinspires.ftc.teamcode.util.pedro.Constants;
+import org.firstinspires.ftc.teamcode.util.subsystems.Blocker;
+import org.firstinspires.ftc.teamcode.util.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.util.subsystems.children.PollenBlocker;
+import org.firstinspires.ftc.teamcode.util.subsystems.children.PollenShooter;
+import org.firstinspires.ftc.teamcode.util.subsystems.children.TransferGroup;
 
 import java.util.List;
 
@@ -37,22 +41,20 @@ public class shootPreloadsAndPark extends OpMode {
 
     PoseFactory p = PoseFactory.degrees();
 
-    Pose start, cp1,end;
+    Pose start , cp1 , end;
 
 
-    //DcMotorEx intTrans;
+    TransferGroup transferGroup;
+
+    public static int target = 1040;
 
 
     public static boolean red = false, far = false;
 
     ElapsedTime shootTimer = new ElapsedTime();
-    public Path path1() {
-        return curve(PathOptions.reflect(start,cp1,end)).constant(start);
-    }
-
-
-
-
+    public Path path1(){
+        return curve(start,cp1,end).constant(start);
+    };
 
     public Command autonFar(){
         return follow(follower,path1());
@@ -60,45 +62,34 @@ public class shootPreloadsAndPark extends OpMode {
 
     public Command autonClose(){
         return sequential(
-//                infinite(()->shoot(false)).until(()->shootTimer.seconds() > 1),
-//                instant(()-> intTrans.setPower(1)),
-//                waitMs(1000),
-//                instant(()->intTrans.setPower(0)),
-//                instant(()->shoot(true)),
+                infinite(()->shoot(false)).until(()->shootTimer.seconds() > 1.5),
+                instant(()-> transferGroup.setTransferState(Intake.IntakeState.FORWARD)),
+                waitMs(500),
+                instant(()-> transferGroup.setCumulativeState(Intake.IntakeState.FORWARD)),
+                waitMs(1000),
+                instant(()->transferGroup.setCumulativeState(Intake.IntakeState.STOPPED)),
+                instant(()->shoot(true)),
                 follow(follower,path1())
         );
     }
 
+    public static double kP = 0.001,kI = 0, kD = 0.1;
+    public static double kS = 0.04, kV = 0.00038;
+    PollenShooter pollenShooter;
+    PollenBlocker blocker;
 
-//    public static double kP = 0.0015,kD = 0.1,kS = 0.045,kV = 0.00034;
-//    DcMotorEx pollen, nectar;
-//    PIDController nectarPid = new PIDController(kP,0,kD);
-//    SimpleFeedforward nectarFf = new SimpleFeedforward(kS,kV,0);
-//
-//    PIDController pollenPid = new PIDController(kP,0,kD);
-//    SimpleFeedforward pollenFf = new SimpleFeedforward(kS,kV,0);
-//
-//
-//    public static double nectarVelo = 1560;
-//    public static double pollenVelo = 500;
-//
-//    public void shoot(boolean stopped){
-//
-//        if(stopped){
-//            pollen.setPower(0);
-//            nectar.setPower(0);
-//        }else{
-//
-//            double nectarError = nectarVelo - nectar.getVelocity();
-//            double nectarPower = nectarPid.calculate(nectarError) + nectarFf.calculate(nectar.getVelocity());
-//            double pollenError = pollenVelo - pollen.getVelocity();
-//            double pollenPower = pollenPid.calculate(pollenError) + pollenFf.calculate(pollen.getVelocity());
-//
-//            nectar.setPower(nectarPower);
-//            pollen.setPower(pollenPower);
-//        }
-//
-//    }
+    public void shoot(boolean stopped){
+
+        if(stopped){
+            pollenShooter.setSpeed(0.0);
+            blocker.setState(Blocker.BlockerPosition.CLOSED);
+        }else{
+
+            pollenShooter.setSpeed();
+            blocker.setState(Blocker.BlockerPosition.OPEN);
+        }
+
+    }
 
 
 
@@ -115,13 +106,9 @@ public class shootPreloadsAndPark extends OpMode {
         for (LynxModule hub : hubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
-//        pollen = hardwareMap.get(DcMotorEx.class,"pollenFly");
-//        pollen.setDirection(DcMotorSimple.Direction.REVERSE);
-//        nectar = hardwareMap.get(DcMotorEx.class,"nectarFly");
-//
-//
-//        intTrans = hardwareMap.get(DcMotorEx.class, "intTrans");
-//        intTrans.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        transferGroup = new TransferGroup(hardwareMap);
+        blocker = new PollenBlocker(hardwareMap);
     }
 
     public void init_loop(){
@@ -145,23 +132,23 @@ public class shootPreloadsAndPark extends OpMode {
 
         if(red){
             if(far){
-                start = p.of(141.5 - 81, 130, heading);
-                cp1 = p.of(141.5 - 136, 132, heading);
+                start = p.of(141.5 - 81, 132, heading);
+                cp1 = p.of(141.5 - 101, 141.5 - 39, heading);
                 end = p.of(141.5 - 135, 141.5 - 47, heading);
             }else{
-                start = p.of(141.5 - 81, 141.5 - 130, heading);
-                cp1 = p.of(141.5 - 136, 141.5 - 132, heading);
-                end = p.of(141.5 - 135, 141.5 - 47, heading);
+                start = p.of(141.5 - 81, 141.5 - 132, heading);
+                cp1 = p.of(141.5 - 119, 141.5 - 132, heading);
+                end = p.of(141.5 - 134, 141.5 - 39, heading);
             }
         }else {
             if(far){
-                start = p.of(81, 141.5 - 130, heading);
-                cp1 = p.of(136, 141.5 - 132, heading);
+                start = p.of(81, 141.5 - 132, heading);
+                cp1 = p.of(101, 39, heading);
                 end = p.of(135, 47, heading);
             }else {
-                start = p.of( 81, 130, heading);
-                cp1 = p.of(136, 132, heading);
-                end = p.of(135, 47, heading);
+                start = p.of( 81, 132, heading);
+                cp1 = p.of(119, 132, heading);
+                end = p.of(134, 39, heading);
             }
         }
 
@@ -186,6 +173,9 @@ public class shootPreloadsAndPark extends OpMode {
     @Override
     public void loop() {
 
+        pollenShooter = new PollenShooter(hardwareMap,kP,kD,kS,kV,target);
+
+        pollenShooter.shooterLoop();
         follower.update();
         Scheduler.execute();
 

@@ -35,7 +35,7 @@ public class flywheelPIDTuner extends OpMode {
     @Override
     public void init() {
         flywheel = hardwareMap.get(DcMotorEx.class,"pollenShooter");
-        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+        //flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 

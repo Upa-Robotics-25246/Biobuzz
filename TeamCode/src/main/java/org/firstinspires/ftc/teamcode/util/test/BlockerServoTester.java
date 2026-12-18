@@ -12,19 +12,19 @@ public class BlockerServoTester extends OpMode {
     public static double nectarServoPos = 0;
     public static double pollenServoPos = 0;
     Servo pollenservo;
-    Servo nectarservo;
+    //Servo nectarservo;
 
 
     @Override
     public void init() {
-        pollenservo = hardwareMap.get(Servo.class, "pollenServo");
-        nectarservo = hardwareMap.get(Servo.class, "nectarServo");
+        pollenservo = hardwareMap.get(Servo.class, "pollenBlocker");
+        //nectarservo = hardwareMap.get(Servo.class, "nectarServo");
     }
 
     @Override
     public void loop() {
 
         pollenservo.setPosition(pollenServoPos);
-        nectarservo.setPosition(nectarServoPos);
+        //nectarservo.setPosition(nectarServoPos);
     }
 }

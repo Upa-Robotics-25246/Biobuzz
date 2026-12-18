@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.util.subsystems.FlowerIntake;
 
-public class flowerIntakeTest extends OpMode {
+public class flowerTest extends OpMode {
 
     FlowerIntake flowerIntake;
 

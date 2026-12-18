@@ -18,14 +18,12 @@ public class PathOptions {
             reflected[i] = new Pose(141.5 - poses[i].x(), 141.5 - poses[i].y(),poses[i].heading() - 180);
         }
 
-        return  reflected;
+
+        return reflected;
+
 
     }
     public static Vector2D[] reflect(Vector2D start, Vector2D end){
-
-
-
-
 
 
         start = new Pose(141.5 - start.x(), 141.5 - start.y()).toVector2D();
