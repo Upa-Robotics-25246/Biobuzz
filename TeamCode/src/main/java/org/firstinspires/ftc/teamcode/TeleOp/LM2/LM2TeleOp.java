@@ -52,7 +52,8 @@ public class LM2TeleOp extends OpMode {
     PollenShooter pollenShooter;
 
     DcMotorEx counterRoller;
-    public static double rollerSpeed = 0;
+    public double rollerSpeed = 0;
+    public static double configRollerSpeed = 0.725;
 
     boolean shooting = false;
 
@@ -79,7 +80,7 @@ public class LM2TeleOp extends OpMode {
 
 
 
-    public static int fullTarget = 820;
+    public static int fullTarget = 800;
 
     @Override
     public void init() {
@@ -268,7 +269,7 @@ public class LM2TeleOp extends OpMode {
         pollenBlocker.setState(blockerPosition);
 
         if(shooting){
-            rollerSpeed = 0.8;
+            rollerSpeed = configRollerSpeed;
             pollenShooter.setSpeed();
         }else{
             rollerSpeed = 0;

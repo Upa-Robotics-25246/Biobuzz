@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.util.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import dev.nextftc.control.feedback.PIDController;
 import dev.nextftc.control.feedforward.SimpleFeedforward;
@@ -51,6 +52,15 @@ public class Shooter {
         SimpleFeedforward ff = new SimpleFeedforward(kS,kV,0);
         error = shooterVelocity - shooter.getVelocity();
         power = pid.calculate(error) + ff.calculate(shooter.getVelocity());
+
+    }
+    public void compensatedShooterLoop(VoltageSensor sensor){
+        double voltage = sensor.getVoltage();
+        PIDController pid = new PIDController(kP,kI,kD);
+        SimpleFeedforward ff = new SimpleFeedforward(kS,kV,0);
+        error = shooterVelocity - shooter.getVelocity();
+        power = pid.calculate(error) + ff.calculate(shooter.getVelocity());
+        power *= (12.0/voltage);
 
     }
 

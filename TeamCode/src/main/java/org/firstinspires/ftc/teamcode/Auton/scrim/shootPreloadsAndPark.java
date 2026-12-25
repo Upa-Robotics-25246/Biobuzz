@@ -46,7 +46,7 @@ public class shootPreloadsAndPark extends OpMode {
 
     TransferGroup transferGroup;
 
-    public static int target = 1040;
+    public static int target = 800;
 
 
     public static boolean red = false, far = false;
@@ -73,9 +73,10 @@ public class shootPreloadsAndPark extends OpMode {
         );
     }
 
-    public static double kP = 0.001,kI = 0, kD = 0.1;
+    public static double kP = 0.0017,kI = 0, kD = 0.1;
     public static double kS = 0.04, kV = 0.00038;
     PollenShooter pollenShooter;
+    DcMotorEx counterRoller;
     PollenBlocker blocker;
 
     public void shoot(boolean stopped){
@@ -83,10 +84,12 @@ public class shootPreloadsAndPark extends OpMode {
         if(stopped){
             pollenShooter.setSpeed(0.0);
             blocker.setState(Blocker.BlockerPosition.CLOSED);
+            counterRoller.setPower(0);
         }else{
 
             pollenShooter.setSpeed();
             blocker.setState(Blocker.BlockerPosition.OPEN);
+            counterRoller.setPower(0.725);
         }
 
     }
