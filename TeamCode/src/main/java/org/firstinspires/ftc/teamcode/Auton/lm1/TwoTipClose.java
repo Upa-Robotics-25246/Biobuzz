@@ -8,7 +8,6 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector2D;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -69,6 +68,8 @@ public class TwoTipClose extends OpMode {
     private  Pose point8Start;
     private  Pose point8;
     private  Pose point9;
+    private Pose point4Control2;
+    private Pose point5Control2;
 
 
     PollenShooter pollenShooter;
@@ -76,7 +77,7 @@ public class TwoTipClose extends OpMode {
     boolean blue = true;
 
 
-    public static int target = 820;
+    public static int target = 800;
 
     public static double kP = 0.0017,kI = 0, kD = 0.1;
     public static double kS = 0.04, kV = 0.00038;
@@ -85,7 +86,7 @@ public class TwoTipClose extends OpMode {
 
     PollenBlocker blocker;
 
-    public static double fUp = 0.4, fDown = 0.1;
+    public static double fUp = 0.55, fDown = 0.1;
 
 
     Servo flower;
@@ -124,6 +125,7 @@ public class TwoTipClose extends OpMode {
     public Command autoRoutine() {
         return parallel(
                 sequential(
+                    instant(()->flower.setPosition(0.4)),
                     shootSequence(),
                     waitMs(1000),
                     follow(follower, path1()),
@@ -154,7 +156,7 @@ public class TwoTipClose extends OpMode {
                     follow(follower, path9())
                 ),
                 infinite(()->pollenShooter.setSpeed()),
-                infinite(()->counterRoller.setPower(1))
+                infinite(()->counterRoller.setPower(0.725))
         );
     }
 
@@ -181,26 +183,34 @@ public class TwoTipClose extends OpMode {
 
 
         telemetry.addLine("Press Gamepad 1 A/Cross in order to change alliance");
-        start = poseFactory.of(81, 132, 270);
-        path1 = poseFactory.of(134.3305, 122.7845, 90);
-        point2 = poseFactory.of(133, 130, 90);
-        point3 = poseFactory.of(80.8719, 9.1923, 90);
-        point3Control1 = poseFactory.of(58.1519, 124.2392, 0);
-        point3Control2 = poseFactory.of(83.6291, 81.5218, 0);
-        point4Start = poseFactory.of(80.8719, 9.1923, 90);
-        point4 = poseFactory.of(93.8031, 12.4561, 270);
-        point4Control1 = poseFactory.of(93.7164, 30.307, 0);
-        point5Start = poseFactory.of(93.8031, 12.4561, 270);
-        point5 = poseFactory.of(80.6653, 8.8205, 90);
-        point5Control1 = poseFactory.of(93.8086, 30.0116, 0);
-        point6 = poseFactory.of(129.5809, 94.1022, 0.8676);
-        point6Control1 = poseFactory.of(121.6889, 35.4078, 0);
-        point6Control2 = poseFactory.of(99.5268, 93.6471, 0);
-        point7Start = poseFactory.of(129.5809, 94.1022, 0);
-        point7 = poseFactory.of(123.0947, 95.4557, -63);
-        point8Start = poseFactory.of(123.0947, 95.4557, -63);
-        point8 = poseFactory.of(132.3077, 77.4428, 270);
-        point9 = poseFactory.of(133.7123, 32.9478, -88.1919);
+
+        telemetry.addData("Current Alliance", blue ? "Blue" : "Red");
+
+        telemetry.addLine("\n Click gamepad 1 dpad up/down to adjust velocity");
+
+        telemetry.addData("Velocity",pollenShooter.getMotorVelocity());
+
+         start = poseFactory.of(81, 132, 270);
+         path1 = poseFactory.of(137.6357, 123.4455, 90);
+         point2 = poseFactory.of(138.0916, 130.118, 90);
+         point3 = poseFactory.of(80.8719, 9.1923, 90);
+         point3Control1 = poseFactory.of(58.1519, 124.2392, 0);
+         point3Control2 = poseFactory.of(83.6291, 81.5218, 0);
+         point4Start = poseFactory.of(80.8719, 9.1923, 90);
+         point4 = poseFactory.of(93.4726, 11.6298, 270);
+         point4Control1 = poseFactory.of(69.7543, 26.0103, 0);
+         point4Control2 = poseFactory.of(95.5941, 26.2368, 0);
+         point5Start = poseFactory.of(93.4726, 11.6298, 270);
+         point5 = poseFactory.of(80.6653, 8.8205, 90);
+         point5Control1 = poseFactory.of(95.6265, 26.2107, 0);
+         point5Control2 = poseFactory.of(69.9031, 26.1108, 0);
+         point6 = poseFactory.of(129.0852, 91.6234, -3.9166);
+         point6Control1 = poseFactory.of(133.9178, 33.59, 0);
+         point6Control2 = poseFactory.of(99.5268, 93.6471, 0);
+         point7 = poseFactory.of(122.1031, 95.7862, 0);
+         point8Start = poseFactory.of(122.1031, 95.7862, -63);
+         point8 = poseFactory.of(132.3077, 77.4428, 270);
+         point9 = poseFactory.of(133.7123, 32.9478, -88.1919);
 
 
         Scheduler.reset();
@@ -250,11 +260,11 @@ public class TwoTipClose extends OpMode {
     }
 
     public Path path4() {
-        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+        return Paths.curve(point4Start, point4Control1, point4Control2, point4).linear(point4Start, point4);
     }
 
     public Path path5() {
-        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+        return Paths.curve(point5Start, point5Control1, point5Control2, point5).linear(point5Start, point5);
     }
 
     public Path path6() {
@@ -262,7 +272,7 @@ public class TwoTipClose extends OpMode {
     }
 
     public Path path7() {
-        return Paths.line(point7Start, point7).linear(point7Start, point7);
+        return Paths.line(point6, point7).constant(point7);
     }
 
     public Path path8() {

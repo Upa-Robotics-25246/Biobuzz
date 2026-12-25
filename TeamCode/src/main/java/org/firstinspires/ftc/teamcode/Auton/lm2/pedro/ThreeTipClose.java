@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Auton.lm2.pedro;
 
 import static com.pedropathing.api.Paths.*;
+
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -9,10 +10,12 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -72,22 +75,26 @@ public class ThreeTipClose extends LinearOpMode {
     public void runOpMode() {
 
 
-        while(opModeInInit()){
+        while (opModeInInit()) {
 
             PoseFactory poseFactory;
-            if(gamepad1.aWasPressed()){
+            if (gamepad1.aWasPressed()) {
                 blue = !blue;
             }
-            if(!blue)
+            if (!blue)
                 poseFactory = PoseFactory.degrees().mirrorY(70.75).mirrorX(70.75);
             else
                 poseFactory = PoseFactory.degrees();
 
 
             telemetry.addLine("Press Gamepad 1 A/Cross in order to change alliance");
-            start = poseFactory.of(82.3137, 132.467, 270);
-            path1 = poseFactory.of(131.2933, 125.7333, 90);
-            point2 = poseFactory.of(133, 130, 90);
+
+            telemetry.addData("Current Alliance", blue ? "Blue" : "Red");
+
+
+            start = poseFactory.of(83.3052, 133.2933, 270);
+            path1 = poseFactory.of(135.2594, 122.5934, 90);
+            point2 = poseFactory.of(136.9859, 130.7591, 90);
             point3 = poseFactory.of(83.4549, 12.6939, 90);
             point3Control1 = poseFactory.of(59.4449, 107.9446, 0);
             point3Control2 = poseFactory.of(73.1669, 120.7195, 0);
@@ -97,16 +104,16 @@ public class ThreeTipClose extends LinearOpMode {
             point5Start = poseFactory.of(92.3583, 11.7728, 270);
             point5 = poseFactory.of(83.3094, 12.5387, 90);
             point5Control1 = poseFactory.of(88.4855, 28.1833, 0);
-            point6 = poseFactory.of(130.6551, 94.2576, -10.8446);
+            point6 = poseFactory.of(128.5068, 95.0839, -10.3263);
             point6Control1 = poseFactory.of(130.3523, 23.6389, 0);
             point6Control2 = poseFactory.of(84.2138, 103.1542, 0);
             point7 = poseFactory.of(120.6985, 95.2491, 0);
             point8Start = poseFactory.of(120.6985, 95.2491, 0);
-            point8 = poseFactory.of(82.2353, 132.7621, 270);
-            point9 = poseFactory.of(81.9461, 132.6382, 270);
-            point10 = poseFactory.of(131.7293, 83.8052, 270);
-            point11 = poseFactory.of(82.6897, 132.349, 270);
-            point12 = poseFactory.of(131.7706, 83.8878, 270);
+            point8 = poseFactory.of(83.0616, 128.9612, 270);
+            point9 = poseFactory.of(83.1028, 128.6721, 270);
+            point10 = poseFactory.of(132.7208, 81.9874, 270);
+            point11 = poseFactory.of(82.855, 129.2091, 270);
+            point12 = poseFactory.of(132.4316, 82.2352, 270);
             point13 = poseFactory.of(133.7949, 39.5993, 270);
 
 
