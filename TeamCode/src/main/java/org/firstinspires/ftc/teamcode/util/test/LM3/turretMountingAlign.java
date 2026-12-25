@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.util.test.LM3;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
+@TeleOp
 public class turretMountingAlign extends OpMode {
 
 
