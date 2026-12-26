@@ -23,7 +23,7 @@ import java.util.List;
 
 import dev.nextftc.control.feedback.PIDCoefficients;
 import dev.nextftc.control.feedback.PIDController;
-import org.firstinspires.ftc.teamcode.util.lib.distanceLUT;
+import org.firstinspires.ftc.teamcode.util.lib.DistanceLUT;
 import org.opencv.core.Scalar;
 
 @TeleOp
@@ -111,7 +111,7 @@ public class simpleBallFinder extends OpMode {
         br.setDirection(DcMotorSimple.Direction.REVERSE);
 
         //init LUT for distance
-        distanceLUT.initLUT();
+        DistanceLUT.initLUT();
 
         //init timer
         driveTimer.reset();
@@ -217,7 +217,7 @@ public class simpleBallFinder extends OpMode {
             }
 
             blob = blobs.get(bottomYIndex);
-            dist = distanceLUT.get(bottomY);
+            dist = DistanceLUT.get(bottomY);
 
             //time to angle towards it with pid
 

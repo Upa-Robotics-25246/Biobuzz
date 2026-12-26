@@ -4,7 +4,7 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 
 
-public class distanceLUT {
+public class DistanceLUT {
 
     //an LUT where x is the bottommost point, and y is the distance
     static InterpLUT  lut = new InterpLUT();
